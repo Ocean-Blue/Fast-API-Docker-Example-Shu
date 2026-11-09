@@ -1,29 +1,33 @@
 version: "3"
 
-services:
+services: # Defines the containers (services) that Docker Compose will manage
   # Web app in Python 
-  web: # Name of the service
+  web: # Define a named service "web" for the app container
     build: . # Path of the location where Dockerfile and compose.yml are
     ports:
-      - 8000:8000
+      - 8000:8000 # Maps host (the computer) port 8000 to container port 8000
     volumes:
-      - .:/app
-      - application-logs:/app/logs
+      - .:/app # Mounts the current host (the computer) directory into /app inside the container
+      - application-logs:/app/logs # Mounts the named volume application-logs to /app/logs inside the container
     networks:
-      - my-network
+      - my-network # Connects the web container to the my-network network
     environment:
+      # Sets an environment variable "REDIS_HOST" telling the web app the hostname "redis-db" of the Redis service container
+      # Docker Compose provides internal DNS-based service discovery. When this web container communicates with Redis using
+      # "redis-db" as the hostname, Docker's internal DNS resolves redis-db to the Redis container's IP address.
+      # The web container can then communicate with Redis using that IP address (typically through port 6379).
       - REDIS_HOST=redis-db
     depends_on:
       - redis-db # Waits for redis-db to be up and running
-  redis-db:
-    image: "redis:7-alpine"
+  redis-db: # Define a named service "redis-db" for the DB container
+    image: "redis:7-alpine" # Uses the existing Redis image
     volumes:
-      - redis-data:/data
+      - redis-data:/data # Mounts the named volume redis-data to /data inside the container to persist Redis data
     networks:
-      - my-network
-networks:
-  my-network:
-    driver: bridge
-volumes:
-  application-logs:
-  redis-data:
+      - my-network # Connects the Redis container to the same network as the web container
+networks: # Defines the networks that Docker Compose will create
+  my-network: # Named network
+    driver: bridge # Uses Docker's bridge network driver, allowing containers to communicate with each other
+volumes: # Defines the named volumes that Docker Compose will create and manage
+  application-logs: # Named volume used to persist application log files
+  redis-data: # Named volume used to persist Redis database data

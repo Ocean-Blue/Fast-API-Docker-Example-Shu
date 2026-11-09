@@ -13,10 +13,10 @@ jobs:
     steps:
       # 1. Checkout our repo so that the workflow can access it
       - name: Checkout repository
-        uses: actions/Checkout@v4
+        uses: actions/checkout@v4
       # 2. Setup a specific version of python
       - name: Setup python
-        uses: actions/Setup-python@v5
+        uses: actions/setup-python@v5
         with:
           python-version: "3.10"
       # 3. Install dependencies
@@ -30,12 +30,13 @@ jobs:
           pytest
   push-to-repo:
     runs-on: ubuntu-latest
+    # Wait for "build-and-test" job to success before starting this
     needs: build-and-test
     # Only run on push event
     if: github.event_name == 'push'
     steps:
       - name: Checkout Code
-        uses: actions/Checkout@v4
+        uses: actions/checkout@v4
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v2
       - name: Login to Docker Hub
@@ -43,10 +44,16 @@ jobs:
         with:
           username: ${{secrets.DOCKER_HUB_USERNAME}}
           password: ${{secrets.DOCKER_HUB_TOKEN}}
+      # Build Docker Image and Push Image to Docker Hub
       - name: Build and Push
         uses: docker/build-push-action@v4
         with:
-          context: .
+          # Specifies the directory containing the files Docker needs to build the image from
+          context: . # Uses the current directory
+          # Tells Docker to push the successfully built image to Docker Hub
           push: true
+          # Specifies the CPU architectures of the target devices the built Docker image should support
           platforms: linux/amd64, linux/arm64
+          # Specifies the image name and tag in the format of namespace/image-name:tag
+          # The namespace can be docker hub username/organization or different registry hostname
           tags: morgenwelt/fast-api-docker-example:latest
