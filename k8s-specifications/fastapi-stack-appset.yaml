@@ -21,7 +21,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: https://github.com/rhumbert1/Fast-API-Docker-Example.git
+        repoURL: https://github.com/Ocean-Blue/Fast-API-Docker-Example.git
         targetRevision: main
         path: k8s-specifications
         directory:
